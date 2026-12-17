@@ -13,11 +13,11 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <img src="/static/favicon.png" alt="" width="40" height="40" style="display:block;border-radius:10px;" />
+          <img src="/static/favicon.png" alt="" width="34" height="34" style="display:block;border-radius:8px;" />
         </div>
         <div>
           <h1 class="brand-title">Cloud Whisper Studio</h1>
-          <p class="brand-sub" id="brandSub">连接你的免费云端显卡 · 拖入视频秒出文字</p>
+          <p class="brand-sub" id="brandSub">云端 GPU 语音转录工作台</p>
         </div>
       </div>
 
@@ -25,10 +25,12 @@
       <div class="engine-controls">
         <div class="segmented" id="providerSwitch" role="group" aria-label="选择云端算力">
           <button type="button" class="seg-btn active" data-provider="colab">
-            <span class="seg-icon">⚡</span> Colab
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Colab</span>
           </button>
           <button type="button" class="seg-btn" data-provider="kaggle">
-            <span class="seg-icon">🏋️</span> Kaggle
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+            <span>Kaggle</span>
           </button>
         </div>
 
@@ -52,25 +54,27 @@
         </div>
 
         <button type="button" class="btn btn-start" id="powerBtn">
-          <span class="btn-icon">▶</span>
+          <span class="btn-icon" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </span>
           <span id="powerBtnText">启动算力</span>
         </button>
 
-        <button type="button" class="btn btn-icon-only" id="refreshBtn" title="刷新云端连接状态">
-          ↻
+        <button type="button" class="btn btn-icon-only" id="refreshBtn" title="刷新云端连接状态" aria-label="刷新云端连接状态">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
 
-        <button type="button" class="btn btn-icon-only" id="settingsBtn" title="算力与模型设置">
-          ⚙
+        <button type="button" class="btn btn-icon-only" id="settingsBtn" title="算力与模型设置" aria-label="算力与模型设置">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.74 0-1.25.4-1.51 1z"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- 实时状态提示条（启动步骤 / 绿灯倒计时 / 异常提示） -->
+    <!-- 实时状态提示条 -->
     <section class="status-banner" id="statusBanner">
       <div class="banner-left">
-        <span class="banner-badge" id="bannerBadge">提示</span>
-        <span class="banner-msg" id="bannerMsg">算力未启动，点击右上角「启动算力」亮绿灯后即可极速听写。</span>
+        <span class="banner-badge" id="bannerBadge">待机</span>
+        <span class="banner-msg" id="bannerMsg">算力未启动，点击「启动算力」就绪后即可开始转录。</span>
       </div>
       <div class="banner-right">
         <label class="auto-off-toggle" id="autoShutdownToggleWrap" title="勾选：所有文件转完且闲置一段时间后自动关机；不勾选：完全由你手动关闭，不会自动帮你关">
@@ -95,14 +99,16 @@
         <!-- 拖拽上传卡片 -->
         <div class="card drop-card" id="dropZone">
           <input type="file" id="fileInput" multiple accept="video/*,audio/*,.mp4,.mkv,.mov,.webm,.avi,.mp3,.m4a,.wav,.flac,.ogg,.opus,.aac" hidden />
-          <div class="drop-icon">🎙️</div>
-          <h2 class="drop-title" id="dropTitle">把视频或音频拖到这里</h2>
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </div>
+          <h2 class="drop-title" id="dropTitle">拖入视频或音频文件</h2>
           <p class="drop-desc">
-            <span id="dropOrText">或</span> <button type="button" class="inline-pick-btn" id="pickFileBtn">点击选择文件</button><span id="dropMultiText">（支持一次选多个）</span>
+            <span id="dropOrText">或</span> <button type="button" class="inline-pick-btn" id="pickFileBtn">选择本地文件</button><span id="dropMultiText">（支持批量上传）</span>
           </p>
           <div class="drop-tips">
-            <span id="dropTip1">✂️ 自动只留声音瘦身 90%</span>
-            <span id="dropTip2">⚡ 支持 MP4 / MKV / MP3 / M4A / WAV</span>
+            <span id="dropTip1">本地提取 16kHz 音频上传</span>
+            <span id="dropTip2">支持 MP4 / MKV / MP3 / M4A / WAV</span>
           </div>
         </div>
 
@@ -115,8 +121,9 @@
             <button type="button" class="tab-btn" data-tab="history">
               <span id="tabHistoryText">历史记录</span> <span class="badge-count" id="historyCount">0</span>
             </button>
-            <button type="button" class="tab-action-btn" id="openFolderBtn" title="打开自动保存的文件夹">
-              📂 输出目录
+            <button type="button" class="tab-action-btn" id="openFolderBtn" title="打开输出文件夹">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span id="openFolderBtnText">输出目录</span>
             </button>
           </div>
 
@@ -128,30 +135,30 @@
       <!-- 右栏：文字稿预览与导出 -->
       <section class="right-col">
         <div class="card reader-card">
-          <!-- 空状态：3 步小白上手指南 -->
+          <!-- 空状态：使用流程 -->
           <div class="empty-guide" id="emptyGuide">
-            <div class="guide-badge" id="guideBadge">小白 3 步快速上手</div>
-            <h2 class="guide-heading" id="guideHeading">像用家电遥控器一样，用云端显卡转文字</h2>
+            <div class="guide-badge" id="guideBadge">工作流程</div>
+            <h2 class="guide-heading" id="guideHeading">使用云端 GPU 进行语音与字幕转录</h2>
             <div class="guide-steps">
               <div class="guide-step">
                 <div class="step-num">1</div>
                 <div>
-                  <h3 id="step1Title">点击右上角「启动算力」</h3>
-                  <p id="step1Desc">选 Colab 或 Kaggle，等约 1 分钟顶部亮起 <strong>🟢 绿灯</strong>，说明免费/云端显卡已待命。</p>
+                  <h3 id="step1Title">启动云端算力</h3>
+                  <p id="step1Desc">选择 Colab 或 Kaggle 并点击「启动算力」，等待状态变为 <strong>在线就绪</strong>。</p>
                 </div>
               </div>
               <div class="guide-step">
                 <div class="step-num">2</div>
                 <div>
-                  <h3 id="step2Title">把视频或音频拖进上传区</h3>
-                  <p id="step2Desc">软件自动去掉画面只留声音，几秒传上云端，几十秒就能在这里看到完整文字稿和字幕。</p>
+                  <h3 id="step2Title">导入音视频文件</h3>
+                  <p id="step2Desc">本地自动抽取音轨并上传至云端推理节点，完成后可在此处查看全文与时间轴。</p>
                 </div>
               </div>
               <div class="guide-step">
                 <div class="step-num">3</div>
                 <div>
-                  <h3 id="step3Title">转完点击「关闭算力」</h3>
-                  <p id="step3Desc">一键彻底释放云端显卡，绝不多扣一秒钟额度（也内置了闲置自动关机双保险）。</p>
+                  <h3 id="step3Title">完成后关闭算力</h3>
+                  <p id="step3Desc">点击「关闭算力」释放 GPU 实例，或开启闲置自动关机避免额度浪费。</p>
                 </div>
               </div>
             </div>
@@ -165,9 +172,18 @@
                 <div class="reader-meta" id="readerMeta"></div>
               </div>
               <div class="reader-actions">
-                <button type="button" class="btn btn-subtle" id="copyBtn">📋 复制</button>
-                <button type="button" class="btn btn-subtle" id="dlTxtBtn">⬇️ TXT</button>
-                <button type="button" class="btn btn-subtle" id="dlSrtBtn">⬇️ SRT</button>
+                <button type="button" class="btn btn-subtle" id="copyBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span id="copyBtnText">复制</span>
+                </button>
+                <button type="button" class="btn btn-subtle" id="dlTxtBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span id="dlTxtBtnText">TXT</span>
+                </button>
+                <button type="button" class="btn btn-subtle" id="dlSrtBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span id="dlSrtBtnText">SRT</span>
+                </button>
               </div>
             </div>
 
@@ -188,18 +204,20 @@
   <div class="modal-backdrop hidden" id="settingsModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-header">
-        <h2 id="settingsTitle">⚙️ 算力连接与听写设置</h2>
-        <button type="button" class="modal-close" id="closeSettingsBtn">✕</button>
+        <h2 id="settingsTitle">算力连接与听写设置</h2>
+        <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <div class="modal-body">
         <!-- Colab 卡片 -->
         <div class="setting-section">
           <div class="section-head">
-            <h3 id="colabSecTitle">⚡ Google Colab 连接</h3>
+            <h3 id="colabSecTitle">Google Colab 连接</h3>
             <span class="conn-tag" id="colabConnTag">检测中...</span>
           </div>
-          <p class="section-hint" id="colabSecHint">自动复用你本机已授权的 <code>colab-t4</code> 官方接口，无需打开浏览器。</p>
+          <p class="section-hint" id="colabSecHint">自动复用本机已授权的 <code>colab-t4</code> 官方接口，无需打开浏览器。</p>
           <div class="form-row">
             <label for="colabGpuSelect" id="colabGpuLabel">Colab 显卡规格</label>
             <select id="colabGpuSelect">
@@ -213,7 +231,7 @@
         <!-- Kaggle 卡片 -->
         <div class="setting-section">
           <div class="section-head">
-            <h3 id="kaggleSecTitle">🏋️ Kaggle GPU 连接（每周 30 小时免费）</h3>
+            <h3 id="kaggleSecTitle">Kaggle GPU 连接（每周 30 小时免费）</h3>
             <span class="conn-tag" id="kaggleConnTag">未配置</span>
           </div>
           <p class="section-hint" id="kaggleSecHint">
@@ -221,8 +239,8 @@
           </p>
           <div class="kaggle-upload-row">
             <input type="file" id="kaggleJsonInput" accept=".json" hidden />
-            <button type="button" class="btn btn-subtle" id="uploadKaggleJsonBtn">📄 一键导入 kaggle.json</button>
-            <button type="button" class="btn btn-subtle" id="dlKaggleNbBtn">📓 下载备用 .ipynb</button>
+            <button type="button" class="btn btn-subtle" id="uploadKaggleJsonBtn">导入 kaggle.json</button>
+            <button type="button" class="btn btn-subtle" id="dlKaggleNbBtn">下载备用 .ipynb</button>
           </div>
           <div class="form-grid-2">
             <div class="form-row">
@@ -242,7 +260,7 @@
         <!-- 听写与省额度设置 -->
         <div class="setting-section">
           <div class="section-head">
-            <h3 id="modelSecTitle">🧠 听写模型与省额度保险</h3>
+            <h3 id="modelSecTitle">听写模型与自动关机</h3>
           </div>
           <div class="form-grid-2">
             <div class="form-row">

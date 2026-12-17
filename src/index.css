@@ -1,27 +1,53 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Geist", "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #F8F9FA;
-  --color-surface: #FFFFFF;
-  --color-sidebar: #F3F4F6;
-  --color-line: #E5E7EB;
-  --color-ink: #0F172A;
-  --color-muted: #64748B;
-  --color-subtle: #94A3B8;
+  --color-canvas: var(--canvas-bg);
+  --color-surface: var(--surface-bg);
+  --color-sidebar: var(--sidebar-bg);
+  --color-line: var(--line-color);
+  --color-ink: var(--ink-color);
+  --color-muted: var(--muted-color);
+  --color-subtle: var(--subtle-color);
   --color-accent: #2563EB;
   --color-accent-hover: #1D4ED8;
 
-  /* 统一圆润边角体系（16px / 20px） */
-  --radius-panel: 20px;
-  --radius-control: 16px;
-  --radius-inner: 12px;
-  --radius-md: 16px;
-  --radius-lg: 16px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  /* Panelo 紧凑圆角体系（8px / 10px） */
+  --radius-panel: 10px;
+  --radius-control: 8px;
+  --radius-inner: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+}
+
+:root {
+  color-scheme: light;
+  --canvas-bg: #F8F9FA;
+  --surface-bg: #FFFFFF;
+  --sidebar-bg: #F3F4F6;
+  --line-color: #E5E7EB;
+  --ink-color: #0F172A;
+  --muted-color: #64748B;
+  --subtle-color: #94A3B8;
+  --surface-sub: #F8F9FA;
+  --hover-bg: #F3F4F6;
+}
+
+html.dark {
+  color-scheme: dark;
+  --canvas-bg: #09090B;
+  --surface-bg: #111113;
+  --sidebar-bg: #18181B;
+  --line-color: #27272A;
+  --ink-color: #FAFAFA;
+  --muted-color: #A1A1AA;
+  --subtle-color: #71717A;
+  --surface-sub: #18181B;
+  --hover-bg: #1F1F23;
 }
 
 @layer base {

@@ -26,6 +26,8 @@ export interface Translations {
     appTitle: string;
     updateBtn: string;
     updateAvailable: string;
+    themeToDark: string;
+    themeToLight: string;
   };
   toasts: {
     copied: (label: string) => string;
@@ -91,6 +93,8 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       appTitle: 'Joel Desk Pro',
       updateBtn: 'Updates',
       updateAvailable: 'Update available',
+      themeToDark: 'Switch to dark theme',
+      themeToLight: 'Switch to light theme',
     },
     toasts: {
       copied: (label) => `Copied ${label}`,
@@ -159,6 +163,8 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       appTitle: 'Joel Desk Pro',
       updateBtn: '检查更新',
       updateAvailable: '有新版本',
+      themeToDark: '切换深色主题',
+      themeToLight: '切换浅色主题',
     },
     toasts: {
       copied: (label) => `已复制${label}`,

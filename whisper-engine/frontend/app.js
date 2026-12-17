@@ -12,9 +12,16 @@ if (currentLang !== "en" && currentLang !== "zh") {
   currentLang = "zh";
 }
 
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.classList.toggle("dark", isDark);
+}
+const initTheme = initParams.get("theme") || localStorage.getItem("joeldeskpro_theme") || "light";
+applyTheme(initTheme);
+
 const I18N = {
   zh: {
-    brandSub: "连接你的免费云端显卡 · 拖入视频秒出文字",
+    brandSub: "云端 GPU 语音转录工作台",
     providerAria: "选择云端算力",
     languageTitle: "识别语言",
     refreshTitle: "刷新云端连接状态",
@@ -24,7 +31,7 @@ const I18N = {
     langEn: "语言：English",
     langJa: "语言：日语",
     langKo: "语言：韩语",
-    statusOnline: "绿灯就绪",
+    statusOnline: "在线就绪",
     statusStarting: "启动中...",
     statusStopping: "正在关机...",
     statusError: "启动异常",
@@ -38,66 +45,66 @@ const I18N = {
     btnStopping: "关闭中...",
     btnRetryStart: "重新启动",
     btnStartCompute: "启动算力",
-    badgeOnline: "🟢 已连接",
-    badgeStarting: "🟡 启动中",
-    badgeError: "🔴 异常",
-    badgeStandby: "⚪ 待机",
-    defaultBannerMsg: "点击右上角「启动算力」亮绿灯后即可极速听写。",
+    badgeOnline: "在线",
+    badgeStarting: "启动中",
+    badgeError: "异常",
+    badgeStandby: "待机",
+    defaultBannerMsg: "算力未启动，点击「启动算力」就绪后即可开始转录。",
     autoShutdownTooltip: "勾选：所有文件转完且闲置一段时间后自动关机；不勾选：完全由你手动关闭，不会自动帮你关",
     autoShutdownWithMins: (m) => `闲置自动关机 (${m}分)`,
     autoShutdownManual: "闲置自动关机（当前手动）",
-    idleManualHint: "🖐 手动模式 · 不会自动关机",
-    idlePendingHint: (n) => `🎬 等待/处理中 ${n} 个文件 · 全部转完才自动关机`,
-    idleCountdownHint: (mmss) => `🛡 队列已空 · 闲置 ${mmss} 后自动关机`,
+    idleManualHint: "手动模式 · 不会自动关机",
+    idlePendingHint: (n) => `等待/处理中 ${n} 个文件 · 全部转完才自动关机`,
+    idleCountdownHint: (mmss) => `队列已空 · 闲置 ${mmss} 后自动关机`,
     toggleLogBtn: "查看详情",
     orphanStopBtn: "关闭残留实例",
-    dropTitle: "把视频或音频拖到这里",
+    dropTitle: "拖入视频或音频文件",
     dropOrText: "或",
-    pickFileBtn: "点击选择文件",
-    dropMultiText: "（支持一次选多个）",
-    dropTip1: "✂️ 自动只留声音瘦身 90%",
-    dropTip2: "⚡ 支持 MP4 / MKV / MP3 / M4A / WAV",
+    pickFileBtn: "选择本地文件",
+    dropMultiText: "（支持批量上传）",
+    dropTip1: "本地提取 16kHz 音频上传",
+    dropTip2: "支持 MP4 / MKV / MP3 / M4A / WAV",
     tabQueueText: "当前任务",
     tabHistoryText: "历史记录",
-    openFolderTitle: "打开自动保存的文件夹",
-    openFolderBtn: "📂 输出目录",
-    guideBadge: "小白 3 步快速上手",
-    guideHeading: "像用家电遥控器一样，用云端显卡转文字",
-    step1Title: "点击右上角「启动算力」",
-    step1Desc: "选 Colab 或 Kaggle，等约 1 分钟顶部亮起 <strong>🟢 绿灯</strong>，说明免费/云端显卡已待命。",
-    step2Title: "把视频或音频拖进上传区",
-    step2Desc: "软件自动去掉画面只留声音，几秒传上云端，几十秒就能在这里看到完整文字稿和字幕。",
-    step3Title: "转完点击「关闭算力」",
-    step3Desc: "一键彻底释放云端显卡，绝不多扣一秒钟额度（也内置了闲置自动关机双保险）。",
+    openFolderTitle: "打开输出文件夹",
+    openFolderBtn: "输出目录",
+    guideBadge: "工作流程",
+    guideHeading: "使用云端 GPU 进行语音与字幕转录",
+    step1Title: "启动云端算力",
+    step1Desc: "选择 Colab 或 Kaggle 并点击「启动算力」，等待状态变为 <strong>在线就绪</strong>。",
+    step2Title: "导入音视频文件",
+    step2Desc: "本地自动抽取音轨并上传至云端推理节点，完成后可在此处查看全文与时间轴。",
+    step3Title: "完成后关闭算力",
+    step3Desc: "点击「关闭算力」释放 GPU 实例，或开启闲置自动关机避免额度浪费。",
     readerDefaultTitle: "未选择文件",
-    copyBtn: "📋 复制",
-    dlTxtBtn: "⬇️ TXT",
-    dlSrtBtn: "⬇️ SRT",
+    copyBtn: "复制",
+    dlTxtBtn: "TXT",
+    dlSrtBtn: "SRT",
     viewPlainBtn: "纯文字",
     viewTimelineBtn: "带时间轴",
     viewSrtBtn: "SRT 字幕源码",
-    settingsTitle: "⚙️ 算力连接与听写设置",
-    colabSecTitle: "⚡ Google Colab 连接",
-    colabSecHint: "自动复用你本机已授权的 <code>colab-t4</code> 官方接口，无需打开浏览器。",
+    settingsTitle: "算力连接与听写设置",
+    colabSecTitle: "Google Colab 连接",
+    colabSecHint: "自动复用本机已授权的 <code>colab-t4</code> 官方接口，无需打开浏览器。",
     colabGpuLabel: "Colab 显卡规格",
     gpuT4: "Tesla T4（推荐 · 速度快且省额度）",
     gpuL4: "NVIDIA L4（更强算力）",
     gpuA100: "NVIDIA A100（旗舰 · 消耗较高）",
-    colabReady: "✅ 已自动连接",
-    colabMissing: "⚠️ 未授权",
-    kaggleSecTitle: "🏋️ Kaggle GPU 连接（每周 30 小时免费）",
+    colabReady: "已授权连接",
+    colabMissing: "未授权",
+    kaggleSecTitle: "Kaggle GPU 连接（每周 30 小时免费）",
     kaggleSecHint: "获取方式：登录 <a href=\"https://www.kaggle.com/settings\" target=\"_blank\" rel=\"noreferrer\">kaggle.com/settings</a> → 找到 API → 点击 <strong>Create New Token</strong> 下载 <code>kaggle.json</code>。",
-    kaggleReady: (u) => `✅ 已连接 (${u})`,
+    kaggleReady: (u) => `已连接 (${u})`,
     kaggleMissing: "未配置",
     kaggleChecking: "检测中...",
-    uploadKaggleJsonBtn: "📄 一键导入 kaggle.json",
-    dlKaggleNbBtn: "📓 下载备用 .ipynb",
+    uploadKaggleJsonBtn: "导入 kaggle.json",
+    dlKaggleNbBtn: "下载备用 .ipynb",
     kaggleUserLabel: "或手动填写用户名",
     kaggleUserPlaceholder: "例如：joel_username",
     kaggleKeyLabel: "API Key",
     kaggleKeyPlaceholder: "粘贴 kaggle.json 里的 key",
     saveKaggleBtn: "验证并保存 Kaggle 凭据",
-    modelSecTitle: "🧠 听写模型与省额度保险",
+    modelSecTitle: "听写模型与自动关机",
     modelSelectLabel: "Whisper 模型",
     modelTurbo: "large-v3-turbo（极速推荐）",
     modelLarge: "large-v3（最高精度）",
@@ -113,9 +120,9 @@ const I18N = {
     emptyQueue: "还没有任务，把视频或音频拖到上方框里即可开始。",
     emptyHistory: "暂无历史记录，完成一次转录后会自动保存在这里。",
     tagWork: "处理中",
-    tagDone: "✅ 完成",
-    tagWait: "⏳ 等绿灯",
-    tagErr: "❌ 失败",
+    tagDone: "完成",
+    tagWait: "等待就绪",
+    tagErr: "失败",
     slimPrefix: "瘦身",
     durationPrefix: "时长",
     deleteHistoryTitle: "删除记录",
@@ -131,25 +138,25 @@ const I18N = {
     toastDeleted: "已删除该历史记录",
     toastQueued: (name) => `已加入队列：${name}`,
     toastUploadFailed: (msg) => `上传失败：${msg}`,
-    toastNeedKaggleSettings: "首次使用 Kaggle 请先在右上角「设置」里导入 kaggle.json",
+    toastNeedKaggleSettings: "首次使用 Kaggle 请先在设置中导入 kaggle.json",
     toastNeedKaggleCreds: "请先配置 Kaggle 凭据（kaggle.json）",
     toastStopSent: "已发送关闭算力指令",
-    toastStartingCompute: (p) => `正在启动 ${p} 云端显卡，请等待绿灯...`,
-    toastAutoOn: (m) => `🛡 已勾选自动关机：所有文件转完且闲置 ${m} 分钟后自动关机`,
-    toastAutoOff: "🖐 已切换为手动控制：绝不自动关闭算力，用完自己点「关闭算力」",
+    toastStartingCompute: (p) => `正在启动 ${p} 云端显卡，请稍候...`,
+    toastAutoOn: (m) => `已开启自动关机：队列完成且闲置 ${m} 分钟后自动关机`,
+    toastAutoOff: "已切换为手动控制：不会自动关闭算力",
     toastRefreshed: "已刷新云端状态",
     toastOrphanStopped: "已关闭残留 Colab 实例",
-    toastCopied: "✓ 已复制到剪贴板",
+    toastCopied: "已复制到剪贴板",
     toastCopyFailed: "复制失败，请手动选中复制",
-    toastSaved: (p) => `✓ 已保存到：${p}`,
+    toastSaved: (p) => `已保存到：${p}`,
     toastSaveFailed: "保存失败",
-    toastSettingsSaved: "✓ 设置已保存",
+    toastSettingsSaved: "设置已保存",
     toastFillKaggle: "请填写 Kaggle 用户名和 API Key",
-    toastKaggleSaved: "✅ Kaggle 凭据验证通过并已保存",
-    toastKaggleImported: "✅ kaggle.json 验证成功并已导入",
+    toastKaggleSaved: "Kaggle 凭据验证通过并已保存",
+    toastKaggleImported: "kaggle.json 验证成功并已导入",
   },
   en: {
-    brandSub: "Connect Free Cloud GPUs · Drop Video or Audio to Transcribe",
+    brandSub: "Cloud GPU Audio Transcription Studio",
     providerAria: "Select cloud compute provider",
     languageTitle: "Transcription Language",
     refreshTitle: "Refresh cloud runtime status",
@@ -173,66 +180,66 @@ const I18N = {
     btnStopping: "Stopping...",
     btnRetryStart: "Retry Start",
     btnStartCompute: "Start GPU",
-    badgeOnline: "🟢 Online",
-    badgeStarting: "🟡 Starting",
-    badgeError: "🔴 Error",
-    badgeStandby: "⚪ Standby",
-    defaultBannerMsg: "GPU offline. Click \"Start GPU\" at the top right to begin fast cloud transcription.",
+    badgeOnline: "Online",
+    badgeStarting: "Starting",
+    badgeError: "Error",
+    badgeStandby: "Standby",
+    defaultBannerMsg: "GPU offline. Click \"Start GPU\" to begin cloud transcription.",
     autoShutdownTooltip: "Checked: shut down GPU automatically after all queued files finish and stay idle. Unchecked: manual control only.",
     autoShutdownWithMins: (m) => `Auto-off (${m}m idle)`,
     autoShutdownManual: "Auto-off (Manual mode)",
-    idleManualHint: "🖐 Manual mode · never auto-stops",
-    idlePendingHint: (n) => `🎬 ${n} active · auto-off waits until queue finishes`,
-    idleCountdownHint: (mmss) => `🛡 Queue empty · auto-off in ${mmss}`,
+    idleManualHint: "Manual mode · never auto-stops",
+    idlePendingHint: (n) => `${n} active · auto-off waits until queue finishes`,
+    idleCountdownHint: (mmss) => `Queue empty · auto-off in ${mmss}`,
     toggleLogBtn: "Details",
     orphanStopBtn: "Stop Residual",
     dropTitle: "Drop video or audio files here",
     dropOrText: "or",
     pickFileBtn: "click to browse",
     dropMultiText: " (batch supported)",
-    dropTip1: "✂️ Extracts slim 16kHz audio (-90%)",
-    dropTip2: "⚡ Supports MP4 / MKV / MP3 / M4A / WAV",
+    dropTip1: "Extracts slim 16kHz audio (-90%)",
+    dropTip2: "Supports MP4 / MKV / MP3 / M4A / WAV",
     tabQueueText: "Queue",
     tabHistoryText: "History",
     openFolderTitle: "Open outputs folder",
-    openFolderBtn: "📂 Outputs",
-    guideBadge: "3-Step Quick Start",
-    guideHeading: "Transcribe media on cloud GPUs like a remote control",
-    step1Title: "Click \"Start GPU\" at the top right",
-    step1Desc: "Pick Colab or Kaggle and wait ~1 min for the <strong>🟢 GPU Ready</strong> light.",
-    step2Title: "Drop video or audio into the upload box",
-    step2Desc: "Strips video locally, uploads lightweight audio, and streams transcripts & SRT here in seconds.",
-    step3Title: "Click \"Stop GPU\" when done",
-    step3Desc: "Immediately releases your cloud GPU quota with zero waste (plus optional idle auto-off).",
+    openFolderBtn: "Outputs",
+    guideBadge: "Workflow",
+    guideHeading: "Transcribe media on cloud GPUs",
+    step1Title: "Start cloud GPU",
+    step1Desc: "Pick Colab or Kaggle and click \"Start GPU\" until status turns <strong>GPU Ready</strong>.",
+    step2Title: "Drop video or audio files",
+    step2Desc: "Strips video locally, uploads lightweight audio, and streams transcripts & SRT here.",
+    step3Title: "Stop GPU when finished",
+    step3Desc: "Release cloud GPU quota manually or enable idle auto-shutdown.",
     readerDefaultTitle: "No file selected",
-    copyBtn: "📋 Copy",
-    dlTxtBtn: "⬇️ TXT",
-    dlSrtBtn: "⬇️ SRT",
+    copyBtn: "Copy",
+    dlTxtBtn: "TXT",
+    dlSrtBtn: "SRT",
     viewPlainBtn: "Plain Text",
     viewTimelineBtn: "Timeline",
     viewSrtBtn: "SRT Source",
-    settingsTitle: "⚙️ Compute & Transcription Settings",
-    colabSecTitle: "⚡ Google Colab Connection",
+    settingsTitle: "Compute & Transcription Settings",
+    colabSecTitle: "Google Colab Connection",
     colabSecHint: "Reuses your authorized local <code>colab-t4</code> OAuth credentials headlessly without a browser.",
     colabGpuLabel: "Colab GPU Tier",
     gpuT4: "Tesla T4 (Recommended · Fast & quota-friendly)",
     gpuL4: "NVIDIA L4 (Higher throughput)",
     gpuA100: "NVIDIA A100 (Flagship · Higher quota usage)",
-    colabReady: "✅ Connected",
-    colabMissing: "⚠️ Unauthorized",
-    kaggleSecTitle: "🏋️ Kaggle GPU Connection (30 hrs/week free)",
+    colabReady: "Connected",
+    colabMissing: "Unauthorized",
+    kaggleSecTitle: "Kaggle GPU Connection (30 hrs/week free)",
     kaggleSecHint: "Open <a href=\"https://www.kaggle.com/settings\" target=\"_blank\" rel=\"noreferrer\">kaggle.com/settings</a> → API → click <strong>Create New Token</strong> to download <code>kaggle.json</code>.",
-    kaggleReady: (u) => `✅ Connected (${u})`,
+    kaggleReady: (u) => `Connected (${u})`,
     kaggleMissing: "Not configured",
     kaggleChecking: "Checking...",
-    uploadKaggleJsonBtn: "📄 Import kaggle.json",
-    dlKaggleNbBtn: "📓 Download fallback .ipynb",
+    uploadKaggleJsonBtn: "Import kaggle.json",
+    dlKaggleNbBtn: "Download fallback .ipynb",
     kaggleUserLabel: "Or enter username",
     kaggleUserPlaceholder: "e.g. joel_username",
     kaggleKeyLabel: "API Key",
     kaggleKeyPlaceholder: "Paste key from kaggle.json",
     saveKaggleBtn: "Verify & Save Kaggle Credentials",
-    modelSecTitle: "🧠 Whisper Model & Auto-Shutdown",
+    modelSecTitle: "Whisper Model & Auto-Shutdown",
     modelSelectLabel: "Whisper Model",
     modelTurbo: "large-v3-turbo (Fastest & recommended)",
     modelLarge: "large-v3 (Highest accuracy)",
@@ -248,9 +255,9 @@ const I18N = {
     emptyQueue: "No tasks yet. Drop audio or video files above to begin.",
     emptyHistory: "No history yet. Completed transcripts appear here automatically.",
     tagWork: "Working",
-    tagDone: "✅ Done",
-    tagWait: "⏳ Waiting",
-    tagErr: "❌ Failed",
+    tagDone: "Done",
+    tagWait: "Waiting",
+    tagErr: "Failed",
     slimPrefix: "saved",
     durationPrefix: "Dur",
     deleteHistoryTitle: "Delete item",
@@ -269,19 +276,19 @@ const I18N = {
     toastNeedKaggleSettings: "Import kaggle.json in Settings first to use Kaggle",
     toastNeedKaggleCreds: "Configure Kaggle credentials (kaggle.json) first",
     toastStopSent: "Stop GPU command sent",
-    toastStartingCompute: (p) => `Starting ${p} cloud GPU, waiting for green light...`,
-    toastAutoOn: (m) => `🛡 Auto-off enabled: shuts down ${m}m after queue finishes`,
-    toastAutoOff: "🖐 Manual mode enabled: GPU will stay running until stopped",
+    toastStartingCompute: (p) => `Starting ${p} cloud GPU...`,
+    toastAutoOn: (m) => `Auto-off enabled: shuts down ${m}m after queue finishes`,
+    toastAutoOff: "Manual mode enabled: GPU will stay running until stopped",
     toastRefreshed: "Refreshed cloud status",
     toastOrphanStopped: "Residual Colab runtime stopped",
-    toastCopied: "✓ Copied to clipboard",
+    toastCopied: "Copied to clipboard",
     toastCopyFailed: "Copy failed — please select and copy manually",
-    toastSaved: (p) => `✓ Saved to: ${p}`,
+    toastSaved: (p) => `Saved to: ${p}`,
     toastSaveFailed: "Save failed",
-    toastSettingsSaved: "✓ Settings saved",
+    toastSettingsSaved: "Settings saved",
     toastFillKaggle: "Enter both Kaggle username and API Key",
-    toastKaggleSaved: "✅ Kaggle credentials verified and saved",
-    toastKaggleImported: "✅ kaggle.json verified and imported",
+    toastKaggleSaved: "Kaggle credentials verified and saved",
+    toastKaggleImported: "kaggle.json verified and imported",
   },
 };
 
@@ -355,6 +362,10 @@ window.addEventListener("message", (event) => {
     }
     if (msg.cmd === "set-lang" && (msg.lang === "en" || msg.lang === "zh")) {
       applyI18n(msg.lang);
+      return;
+    }
+    if (msg.cmd === "set-theme" && (msg.theme === "light" || msg.theme === "dark")) {
+      applyTheme(msg.theme);
     }
   }
 });
@@ -405,8 +416,8 @@ function applyI18n(lang) {
   setText("tabHistoryText", dict.tabHistoryText);
   if ($("openFolderBtn")) {
     $("openFolderBtn").title = dict.openFolderTitle;
-    $("openFolderBtn").textContent = dict.openFolderBtn;
   }
+  setText("openFolderBtnText", dict.openFolderBtn);
 
   setText("guideBadge", dict.guideBadge);
   setText("guideHeading", dict.guideHeading);
@@ -417,9 +428,9 @@ function applyI18n(lang) {
   setText("step3Title", dict.step3Title);
   setHtml("step3Desc", dict.step3Desc);
 
-  setText("copyBtn", dict.copyBtn);
-  setText("dlTxtBtn", dict.dlTxtBtn);
-  setText("dlSrtBtn", dict.dlSrtBtn);
+  setText("copyBtnText", dict.copyBtn);
+  setText("dlTxtBtnText", dict.dlTxtBtn);
+  setText("dlSrtBtnText", dict.dlSrtBtn);
   setText("viewPlainBtn", dict.viewPlainBtn);
   setText("viewTimelineBtn", dict.viewTimelineBtn);
   setText("viewSrtBtn", dict.viewSrtBtn);
@@ -546,6 +557,9 @@ function renderSnapshot(snap) {
   const powerText = $("powerBtnText");
   const powerIcon = powerBtn.querySelector(".btn-icon");
 
+  const PLAY_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const STOP_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+
   pill.className = "status-pill";
   if (compute.status === "online") {
     pill.classList.add("status-online");
@@ -553,7 +567,7 @@ function renderSnapshot(snap) {
     meta.textContent = `${compute.gpu || compute.provider.toUpperCase()} · ${formatSec(compute.uptime_seconds)}`;
     powerBtn.className = "btn btn-stop";
     powerBtn.disabled = false;
-    powerIcon.textContent = "■";
+    powerIcon.innerHTML = STOP_SVG;
     powerText.textContent = dict.btnStopCompute;
   } else if (compute.status === "starting") {
     pill.classList.add("status-starting");
@@ -561,7 +575,7 @@ function renderSnapshot(snap) {
     meta.textContent = `${compute.provider.toUpperCase()} · ${dict.preparing}`;
     powerBtn.className = "btn btn-stop";
     powerBtn.disabled = false;
-    powerIcon.textContent = "■";
+    powerIcon.innerHTML = STOP_SVG;
     powerText.textContent = dict.btnCancelStart;
   } else if (compute.status === "stopping") {
     pill.classList.add("status-starting");
@@ -569,7 +583,7 @@ function renderSnapshot(snap) {
     meta.textContent = dict.releasingGpu;
     powerBtn.className = "btn btn-stop";
     powerBtn.disabled = true;
-    powerIcon.textContent = "■";
+    powerIcon.innerHTML = STOP_SVG;
     powerText.textContent = dict.btnStopping;
   } else if (compute.status === "error") {
     pill.classList.add("status-error");
@@ -577,7 +591,7 @@ function renderSnapshot(snap) {
     meta.textContent = dict.retryRightHint;
     powerBtn.className = "btn btn-start";
     powerBtn.disabled = false;
-    powerIcon.textContent = "▶";
+    powerIcon.innerHTML = PLAY_SVG;
     powerText.textContent = dict.btnRetryStart;
   } else {
     pill.classList.add("status-offline");
@@ -585,28 +599,25 @@ function renderSnapshot(snap) {
     meta.textContent = dict.zeroUsage;
     powerBtn.className = "btn btn-start";
     powerBtn.disabled = false;
-    powerIcon.textContent = "▶";
+    powerIcon.innerHTML = PLAY_SVG;
     powerText.textContent = dict.btnStartCompute;
   }
 
   // 4. 状态横幅
   const badge = $("bannerBadge");
+  badge.className = "banner-badge";
   if (compute.status === "online") {
     badge.textContent = dict.badgeOnline;
-    badge.style.background = "#ecfdf5";
-    badge.style.color = "#065f46";
+    badge.classList.add("badge-online");
   } else if (compute.status === "starting") {
     badge.textContent = dict.badgeStarting;
-    badge.style.background = "#fffbeb";
-    badge.style.color = "#92400e";
+    badge.classList.add("badge-starting");
   } else if (compute.status === "error") {
     badge.textContent = dict.badgeError;
-    badge.style.background = "#fef2f2";
-    badge.style.color = "#991b1b";
+    badge.classList.add("badge-error");
   } else {
     badge.textContent = dict.badgeStandby;
-    badge.style.background = "#eef2ff";
-    badge.style.color = "#3730a3";
+    badge.classList.add("badge-standby");
   }
 
   $("bannerMsg").textContent = translateBackendText(compute.message) || dict.defaultBannerMsg;
@@ -743,7 +754,7 @@ function renderHistory(history) {
     card.innerHTML = `
       <div class="item-top">
         <span class="item-name" title="${escapeHtml(h.filename)}">${escapeHtml(h.filename)}</span>
-        <button type="button" class="item-del" title="${escapeHtml(dict.deleteHistoryTitle)}">🗑</button>
+        <button type="button" class="item-del" title="${escapeHtml(dict.deleteHistoryTitle)}" aria-label="${escapeHtml(dict.deleteHistoryTitle)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
       </div>
       <div class="item-sub">
         <span>${escapeHtml(h.created_at)} · ${formatSec(h.duration)} · ${h.char_count} ${escapeHtml(dict.charsUnit)}</span>

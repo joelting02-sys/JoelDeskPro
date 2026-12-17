@@ -115,20 +115,20 @@ export function UpdateModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[460px] overflow-hidden rounded-panel border border-[#E5E7EB] bg-white shadow-xl"
+        className="w-full max-w-[460px] overflow-hidden rounded-panel border border-[var(--color-line)] bg-[var(--color-surface)] shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[var(--color-line)] px-5 py-3.5">
           <div className="flex items-center gap-2">
             <GitBranch className="h-4 w-4 text-[#2563EB]" />
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">{t.updateModal.title}</h2>
+            <h2 className="text-[15px] font-semibold text-[var(--color-ink)]">{t.updateModal.title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.updateModal.close}
-            className="flex h-8 w-8 items-center justify-center rounded-control text-[#64748B] hover:bg-[#F3F4F6] hover:text-[#0F172A]"
+            className="flex h-8 w-8 items-center justify-center rounded-control text-[var(--color-muted)] hover:bg-[var(--hover-bg)] hover:text-[var(--color-ink)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -136,10 +136,10 @@ export function UpdateModal({
 
         <div className="space-y-3.5 p-5">
           {/* Main Version & Action Card */}
-          <div className="rounded-control border border-[#E5E7EB] bg-[#F8F9FA] p-4">
+          <div className="rounded-control border border-[var(--color-line)] bg-[var(--color-canvas)] p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[14px] font-semibold text-[#0F172A]">
+                <span className="font-mono text-[14px] font-semibold text-[var(--color-ink)]">
                   v{APP_VERSION}
                 </span>
                 {statusPill && (
@@ -155,7 +155,7 @@ export function UpdateModal({
                 type="button"
                 onClick={onCheckNow}
                 disabled={checking}
-                className="inline-flex items-center gap-1.5 rounded-inner border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-inner border border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-ink)] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-60 whitespace-nowrap"
               >
                 <RefreshCw className={`h-3 w-3 ${checking ? 'animate-spin' : ''}`} />
                 {checking ? t.updateModal.checking : isZh ? '刷新检查' : 'Check'}
@@ -169,13 +169,13 @@ export function UpdateModal({
               </div>
             ) : updateInfo ? (
               <div className="mt-2.5 space-y-1 text-[12px]">
-                <p className="line-clamp-2 text-[#334155]">{updateInfo.commitMessage}</p>
-                <div className="font-mono text-[11px] text-[#64748B]">
+                <p className="line-clamp-2 text-[var(--color-ink)]">{updateInfo.commitMessage}</p>
+                <div className="font-mono text-[11px] text-[var(--color-muted)]">
                   {formatGitHubTime(updateInfo.commitDate, lang)} · {updateInfo.shortSha}
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-[12px] text-[#64748B]">
+              <p className="mt-2 text-[12px] text-[var(--color-muted)]">
                 {isZh
                   ? '点击「刷新检查」对比 GitHub 最新版本。'
                   : 'Click Check to compare against latest GitHub release.'}
@@ -183,7 +183,7 @@ export function UpdateModal({
             )}
 
             {/* Single Clean Primary Action Row */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E5E7EB] pt-3.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-line)] pt-3.5">
               {localEngineOnline ? (
                 <button
                   type="button"
@@ -222,7 +222,7 @@ export function UpdateModal({
                 href={`https://github.com/${repo}/releases/latest`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-control border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB] whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted)] hover:border-[#2563EB] hover:text-[#2563EB] whitespace-nowrap"
               >
                 Releases
                 <ExternalLink className="h-3 w-3" />
@@ -276,8 +276,8 @@ export function UpdateModal({
             </button>
 
             {showAdvanced && (
-              <div className="mt-2.5 space-y-2.5 rounded-control border border-[#E5E7EB] bg-white p-3.5 text-[12px]">
-                <div className="font-mono text-[11px] text-[#64748B]">
+              <div className="mt-2.5 space-y-2.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] p-3.5 text-[12px]">
+                <div className="font-mono text-[11px] text-[var(--color-muted)]">
                   {repo} ({branch})
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

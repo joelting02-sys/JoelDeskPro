@@ -1,10 +1,12 @@
-const { app, BrowserWindow, clipboard, dialog, ipcMain, shell, Menu } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, shell, Menu, Tray, nativeImage } = require('electron');
+const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { startLocalEngine } = require('./localEngine.cjs');
 const { createWhisperManager } = require('./whisperManager.cjs');
 
 let mainWindow = null;
+let tray = null;
 let localEngine = null;
 let whisperManager = null;
 let isQuitting = false;
@@ -28,6 +30,73 @@ function getDefaultDownloadsDir() {
   } catch {
     return path.join(os.homedir(), 'Downloads');
   }
+}
+
+function resolveTrayIcon() {
+  const candidates = [
+    path.join(__dirname, '..', 'build', 'icon.png'),
+    path.join(__dirname, '..', 'whisper-engine', 'frontend', 'favicon.png'),
+  ];
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) {
+        const img = nativeImage.createFromPath(p);
+        if (!img.isEmpty()) return img;
+      }
+    } catch {}
+  }
+  return nativeImage.createEmpty();
+}
+
+function showOrRestoreMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function createTray() {
+  if (tray) return;
+  try {
+    tray = new Tray(resolveTrayIcon());
+    tray.setToolTip('Joel Desk Pro');
+    const contextMenu = Menu.buildFromTemplate([
+      {
+        label: '显示 / 恢复窗口',
+        click: () => showOrRestoreMainWindow(),
+      },
+      {
+        label: '最小化到托盘',
+        click: () => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.hide();
+          }
+        },
+      },
+      { type: 'separator' },
+      {
+        label: '退出 Joel Desk Pro',
+        click: () => {
+          app.quit();
+        },
+      },
+    ]);
+    tray.setContextMenu(contextMenu);
+    tray.on('click', () => {
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        createWindow();
+        return;
+      }
+      if (mainWindow.isVisible() && !mainWindow.isMinimized()) {
+        mainWindow.hide();
+      } else {
+        showOrRestoreMainWindow();
+      }
+    });
+  } catch {}
 }
 
 function createWindow() {
@@ -137,6 +206,7 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+  createTray();
   registerWhisperIpcHandlers();
 
   whisperManager = createWhisperManager({
@@ -166,6 +236,12 @@ app.on('before-quit', async (event) => {
   isQuitting = true;
   event.preventDefault();
 
+  if (tray) {
+    try {
+      tray.destroy();
+    } catch {}
+    tray = null;
+  }
   if (whisperManager) {
     try {
       await whisperManager.shutdown();

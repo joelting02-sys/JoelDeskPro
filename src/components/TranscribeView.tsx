@@ -12,6 +12,7 @@ import { AppLanguage, TRANSLATIONS } from '../i18n';
 
 interface TranscribeViewProps {
   lang: AppLanguage;
+  theme: 'light' | 'dark';
   whisperStatus: WhisperStatus;
   isActive: boolean;
   reloadNonce: number;
@@ -28,6 +29,7 @@ interface TranscribeViewProps {
 
 export function TranscribeView({
   lang,
+  theme,
   whisperStatus,
   isActive,
   reloadNonce,
@@ -41,8 +43,11 @@ export function TranscribeView({
   const t = TRANSLATIONS[lang].transcribe;
   const autoTriedRef = useRef(false);
   const initialLangRef = useRef(lang);
+  const initialThemeRef = useRef(theme);
   const langRef = useRef(lang);
+  const themeRef = useRef(theme);
   langRef.current = lang;
+  themeRef.current = theme;
   const [webBackendOnline, setWebBackendOnline] = useState(false);
 
   const probeWebBackend = useCallback(async () => {
@@ -104,6 +109,16 @@ export function TranscribeView({
       );
     } catch {}
   }, [lang, whisperStatus.running, iframeRef]);
+
+  // Sync light/dark theme live into embedded iframe without reloading it
+  useEffect(() => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'cw-parent-cmd', cmd: 'set-theme', theme },
+        '*'
+      );
+    } catch {}
+  }, [theme, whisperStatus.running, iframeRef]);
 
   // Handle native Desktop bridge calls & state sync from embedded Cloud Whisper Studio iframe
   useEffect(() => {
@@ -190,11 +205,11 @@ export function TranscribeView({
 
   if (showEmbeddedFrame) {
     return (
-      <div className="h-full w-full overflow-hidden bg-[#F8F9FA]">
+      <div className="h-full w-full overflow-hidden bg-[var(--color-canvas)]">
         <iframe
           ref={iframeRef}
           key={`${whisperStatus.url}-${reloadNonce}`}
-          src={`${whisperStatus.url}/?embedded=1&lang=${initialLangRef.current}`}
+          src={`${whisperStatus.url}/?embedded=1&lang=${initialLangRef.current}&theme=${initialThemeRef.current}`}
           allow="clipboard-read; clipboard-write"
           title="Cloud Whisper Studio"
           onLoad={() => {
@@ -203,26 +218,30 @@ export function TranscribeView({
                 { type: 'cw-parent-cmd', cmd: 'set-lang', lang: langRef.current },
                 '*'
               );
+              iframeRef.current?.contentWindow?.postMessage(
+                { type: 'cw-parent-cmd', cmd: 'set-theme', theme: themeRef.current },
+                '*'
+              );
             } catch {}
           }}
-          className="block h-full w-full border-0 bg-[#F8F9FA]"
+          className="block h-full w-full border-0 bg-[var(--color-canvas)]"
         />
       </div>
     );
   }
 
   return (
-    <div className="flex h-full w-full items-center justify-center overflow-y-auto bg-[#F8F9FA] p-6">
+    <div className="flex h-full w-full items-center justify-center overflow-y-auto bg-[var(--color-canvas)] p-6">
       {/* Web preview fallback when Cloud Whisper Studio backend is offline */}
       {!whisperStatus.supported && (
-        <div className="w-full max-w-[480px] rounded-panel border border-[#E5E7EB] bg-white p-6 shadow-xs">
+        <div className="w-full max-w-[480px] rounded-panel border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-[#EFF6FF] text-[#2563EB]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-[var(--color-sidebar)] text-[#2563EB]">
               <AudioWaveform className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-[16px] font-semibold text-[#0F172A]">{t.webOnlyTitle}</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">
+              <h2 className="text-[16px] font-semibold text-[var(--color-ink)]">{t.webOnlyTitle}</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
                 {t.webOnlyDesc(whisperStatus.url)}
               </p>
             </div>
@@ -242,14 +261,14 @@ export function TranscribeView({
 
       {/* Desktop supported, project folder missing */}
       {whisperStatus.supported && !whisperStatus.projectExists && !whisperStatus.starting && (
-        <div className="w-full max-w-[500px] rounded-panel border border-[#E5E7EB] bg-white p-6 shadow-xs">
+        <div className="w-full max-w-[500px] rounded-panel border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-[#EFF6FF] text-[#2563EB]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-[var(--color-sidebar)] text-[#2563EB]">
               <AudioWaveform className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-[16px] font-semibold text-[#0F172A]">{t.missingDirTitle}</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">
+              <h2 className="text-[16px] font-semibold text-[var(--color-ink)]">{t.missingDirTitle}</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
                 {t.missingDirDesc}
               </p>
             </div>
@@ -278,21 +297,21 @@ export function TranscribeView({
       {whisperStatus.supported && whisperStatus.starting && (
         <div className="flex flex-col items-center text-center">
           <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" />
-          <p className="mt-3 text-[14px] font-medium text-[#0F172A]">{t.startingTitle}</p>
-          <p className="mt-1 max-w-[380px] text-[12px] text-[#64748B]">{t.startingDesc}</p>
+          <p className="mt-3 text-[14px] font-medium text-[var(--color-ink)]">{t.startingTitle}</p>
+          <p className="mt-1 max-w-[380px] text-[12px] text-[var(--color-muted)]">{t.startingDesc}</p>
         </div>
       )}
 
       {/* Stopped or error */}
       {whisperStatus.supported && whisperStatus.projectExists && !whisperStatus.starting && (
-        <div className="w-full max-w-[480px] rounded-panel border border-[#E5E7EB] bg-white p-6 shadow-xs">
+        <div className="w-full max-w-[480px] rounded-panel border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-[#EFF6FF] text-[#2563EB]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-panel bg-[var(--color-sidebar)] text-[#2563EB]">
               <AudioWaveform className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-[15px] font-semibold text-[#0F172A]">{t.readyTitle}</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">{t.readyDesc}</p>
+              <h2 className="text-[15px] font-semibold text-[var(--color-ink)]">{t.readyTitle}</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{t.readyDesc}</p>
               {whisperStatus.lastError && (
                 <p className="mt-2.5 rounded-inner border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 font-mono text-[11px] text-[#B91C1C] break-all">
                   {whisperStatus.lastError}
@@ -313,7 +332,7 @@ export function TranscribeView({
             <button
               type="button"
               onClick={onRestart}
-              className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0F172A] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 py-2 text-[13px] font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] whitespace-nowrap"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               {t.restartBtn}
@@ -321,7 +340,7 @@ export function TranscribeView({
             <button
               type="button"
               onClick={onPickDir}
-              className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#64748B] hover:text-[#0F172A] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] whitespace-nowrap"
             >
               <FolderOpen className="h-3.5 w-3.5" />
               {t.changeDirBtn}
@@ -329,7 +348,7 @@ export function TranscribeView({
             <button
               type="button"
               onClick={onOpenStandalone}
-              className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#64748B] hover:text-[#0F172A] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] whitespace-nowrap"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               {t.openStandaloneBtn}

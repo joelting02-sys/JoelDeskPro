@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ExternalLink, GitBranch, RefreshCw } from 'lucide-react';
+import { Check, ExternalLink, GitBranch, Moon, RefreshCw, Sun } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { TranscribeView } from './components/TranscribeView';
 import { UpdateModal } from './components/UpdateModal';
@@ -29,9 +29,23 @@ interface ToastNotice {
 
 const LOCAL_ENGINE_PORT = 17890;
 const LOCAL_ENGINE_TOKEN = 'joeldeskpro-local-bridge';
+const THEME_STORAGE_KEY = 'joeldeskpro_theme';
+
+export type AppTheme = 'light' | 'dark';
+
+function getInitialTheme(): AppTheme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'light';
+}
 
 export function App() {
   const [lang, setLang] = useState<AppLanguage>(() => getInitialLanguage());
+  const [theme, setTheme] = useState<AppTheme>(() => getInitialTheme());
   const t = TRANSLATIONS[lang];
 
   const [whisperStatus, setWhisperStatus] = useState<WhisperStatus>(() => ({
@@ -55,6 +69,15 @@ export function App() {
   useEffect(() => {
     document.title = t.documentTitle;
   }, [t.documentTitle]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   const showToast = useCallback((message: string, tone: ToastNotice['tone'] = 'neutral') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -247,6 +270,10 @@ export function App() {
     saveLanguage(nextLang);
   };
 
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   const gpuOnline = whisperStatus.running && whisperStatus.computeStatus === 'online';
   const statusText = gpuOnline
     ? t.transcribe.statusGpuOnline(whisperStatus.computeGpu || 'GPU')
@@ -264,30 +291,33 @@ export function App() {
         : 'bg-[#94A3B8]';
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#F8F9FA] text-[#0F172A]">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--color-canvas)] text-[var(--color-ink)]">
       {/* Minimal Single-View Header */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#E5E7EB] bg-white px-5">
-        <div className="flex items-center gap-2.5">
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-5 py-2">
+        <div className="flex min-w-0 items-center gap-2.5">
           <BrandLogo size={28} />
-          <span className="text-[15px] font-semibold tracking-tight text-[#0F172A] whitespace-nowrap">
+          <span className="text-[15px] font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap">
             {t.header.appTitle}
           </span>
-          <span className="rounded-inner bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#64748B]">
+          <span className="rounded-inner bg-[var(--color-sidebar)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--color-muted)]">
             v{APP_VERSION}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 rounded-inner bg-[#F3F4F6] px-2.5 py-1 font-mono text-[11px] font-medium text-[#475569]">
-            <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
-            {statusText}
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <span
+            title={statusText}
+            className="inline-flex min-w-0 truncate max-w-[240px] items-center gap-1.5 rounded-inner bg-[var(--color-sidebar)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--color-muted)]"
+          >
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDot}`} />
+            <span className="min-w-0 truncate">{statusText}</span>
           </span>
 
           {whisperStatus.running && (
             <button
               type="button"
               onClick={() => setWhisperReloadNonce((n) => n + 1)}
-              className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-ink)] hover:bg-[var(--hover-bg)] whitespace-nowrap shrink-0"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               {t.transcribe.reloadUiBtn}
@@ -299,14 +329,14 @@ export function App() {
               <button
                 type="button"
                 onClick={handleRestartWhisper}
-                className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#475569] hover:bg-[#F8F9FA] hover:text-[#0F172A] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-muted)] hover:bg-[var(--hover-bg)] hover:text-[var(--color-ink)] whitespace-nowrap shrink-0"
               >
                 {t.transcribe.restartServiceBtn}
               </button>
               <button
                 type="button"
                 onClick={handleOpenWhisperStandalone}
-                className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#475569] hover:bg-[#F8F9FA] hover:text-[#0F172A] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-muted)] hover:bg-[var(--hover-bg)] hover:text-[var(--color-ink)] whitespace-nowrap shrink-0"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 {t.transcribe.openStandaloneBtn}
@@ -320,7 +350,7 @@ export function App() {
               setUpdateModalOpen(true);
               handleCheckGitHubUpdate(false);
             }}
-            className="inline-flex items-center gap-1.5 rounded-control border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-muted)] hover:bg-[var(--hover-bg)] hover:text-[var(--color-ink)] whitespace-nowrap shrink-0"
           >
             <GitBranch className="h-3.5 w-3.5" />
             <span>{t.header.updateBtn}</span>
@@ -332,18 +362,28 @@ export function App() {
             )}
           </button>
 
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            title={theme === 'dark' ? t.header.themeToLight : t.header.themeToDark}
+            aria-label={theme === 'dark' ? t.header.themeToLight : t.header.themeToDark}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-muted)] hover:bg-[var(--hover-bg)] hover:text-[var(--color-ink)] shrink-0"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+
           <div
             role="group"
             aria-label="Language"
-            className="inline-flex items-center gap-0.5 rounded-control bg-[#F3F4F6] p-0.5 shrink-0"
+            className="inline-flex items-center gap-0.5 rounded-control bg-[var(--color-sidebar)] p-0.5 shrink-0"
           >
             <button
               type="button"
               onClick={() => handleChangeLanguage('en')}
               className={`rounded-inner px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap ${
                 lang === 'en'
-                  ? 'bg-white text-[#0F172A] shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-xs'
+                  : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
               }`}
             >
               EN
@@ -353,8 +393,8 @@ export function App() {
               onClick={() => handleChangeLanguage('zh')}
               className={`rounded-inner px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap ${
                 lang === 'zh'
-                  ? 'bg-white text-[#0F172A] shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-xs'
+                  : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
               }`}
             >
               中文
@@ -367,6 +407,7 @@ export function App() {
       <main className="min-h-0 flex-1">
         <TranscribeView
           lang={lang}
+          theme={theme}
           whisperStatus={whisperStatus}
           isActive={true}
           reloadNonce={whisperReloadNonce}
